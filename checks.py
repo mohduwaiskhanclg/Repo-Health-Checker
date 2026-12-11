@@ -46,11 +46,17 @@ class EnvChecks:
 
 
 @dataclass(frozen=True)
+class TestChecks:
+    found: list[Path]
+
+
+@dataclass(frozen=True)
 class Findings:
     inventory: Inventory
     root_checks: RootChecks
     size_checks: SizeChecks
     env_checks: EnvChecks
+    test_checks: TestChecks
 
 
 def root_docs(files):
@@ -96,12 +102,30 @@ def env_notes(root, files):
         sorted(committed & present, key=path_order),
     )
 
+def test_notes(inventory):
+    found = []
 
+    for item in inventory.entries:
+        name = item.relative.name.casefold()
+
+        if item.directory:
+            if name in ("test", "tests"):
+                found.append(item.relative)
+
+        elif name.endswith(".py"):
+            if name.startswith("test_") or name.endswith("_test.py"):
+                found.append(item.relative)
+
+    return TestChecks(
+        sorted(found, key=path_order)
+    )
 def review(inventory):
     files = inventory.files
+
     return Findings(
         inventory,
         root_docs(files),
         size_notes(inventory.entries, files),
         env_notes(inventory.root, files),
+        test_notes(inventory),
     )
