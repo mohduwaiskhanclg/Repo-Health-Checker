@@ -50,8 +50,11 @@ def main(argv=None):
         return 1
 
     results = review(inventory)
-    try:
-        print(report_text(results, full=args.full))
+
+generate_html(results)
+
+try:
+    print(report_text(results, full=args.full))
     except BrokenPipeError:
         return 1
     # TODO: maybe add a switch for use in a script.
