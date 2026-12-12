@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 from checks import review
 from inventory import collect
 from render import report_text
-
+from html_report import generate_html
 
 def make_parser():
     parser = argparse.ArgumentParser(
